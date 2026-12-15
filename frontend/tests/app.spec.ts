@@ -1,0 +1,132 @@
+import { expect, test, type Page } from '@playwright/test'
+
+async function fits(page: Page) {
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  if (page.viewportSize()!.width >= 1366) {
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true)
+  }
+}
+
+test('six pages, real search, pagination, document, and empty state', async ({ page }) => {
+  await page.goto('/')
+  const navigation = page.getByRole('navigation', { name: 'Main navigation' })
+  for (const route of ['Performance', 'Thread Visualizer', 'Correctness', "Amdahl's Law", 'About', 'Search']) {
+    await navigation.getByRole('link', { name: route, exact: true }).click()
+    await expect(page.getByRole('heading', { name: route === 'Search' ? 'Search Engine' : route, level: 1 })).toBeVisible()
+    await expect(navigation.getByRole('link', { name: route, exact: true })).toHaveAttribute('aria-current', 'page')
+    await fits(page)
+  }
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('Enter a keyword or phrase.')
+  await page.getByRole('button', { name: 'Search Settings' }).click()
+  await page.getByLabel('Execution mode').selectOption('sequential')
+  await expect(page.getByLabel('Number of threads')).toBeDisabled()
+  await page.getByRole('button', { name: 'Done' }).click()
+  await page.getByRole('searchbox').fill('parallel processing')
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await expect(page.locator('mark').first()).toBeVisible()
+  await fits(page)
+  await page.getByRole('button', { name: 'Next page' }).click()
+  await expect(page.getByText(/Page 2 of/)).toBeVisible()
+  await page.getByRole('button', { name: 'Open document' }).first().click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(page.getByRole('dialog').locator('pre')).toContainText('Parallel processing', { ignoreCase: true })
+  await page.keyboard.press('Escape')
+  await page.getByRole('searchbox').fill('z9fixture no match')
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await expect(page.getByText('No matching documents')).toBeVisible()
+})
+
+test('benchmarks, chart switching, exports, and Amdahl comparison', async ({ page }) => {
+  await page.goto('/#/performance')
+  await page.getByRole('button', { name: 'Run Benchmark' }).click()
+  await expect(page.getByRole('table', { name: 'Benchmark results' })).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Java vs C Execution Time' })).toBeVisible()
+  await page.getByRole('button', { name: 'Speedup', exact: true }).click()
+  await expect(page.getByRole('img', { name: 'Java vs C Speedup' })).toBeVisible()
+  await page.getByRole('button', { name: 'Efficiency', exact: true }).click()
+  await expect(page.getByRole('img', { name: 'Java vs C Parallel Efficiency' })).toBeVisible()
+  await page.getByRole('button', { name: 'Export Results' }).click()
+  const downloaded = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Download CSV' }).click()
+  expect((await downloaded).suggestedFilename()).toMatch(/benchmark\.csv$/)
+  await page.getByRole('button', { name: 'Export Results' }).click()
+  const json = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Download JSON' }).click()
+  expect((await json).suggestedFilename()).toMatch(/benchmark\.json$/)
+  await fits(page)
+
+  await page.getByRole('link', { name: "Amdahl's Law", exact: true }).click()
+  await expect(page.getByText('3.08×', { exact: true }).first()).toBeVisible()
+  await expect(page.getByText('10.00×', { exact: true })).toBeVisible()
+  await expect(page.getByText(/Measured from/)).toBeVisible()
+  await page.getByLabel('Ideal workers').selectOption('8')
+  await expect(page.getByText('4.71×', { exact: true }).first()).toBeVisible()
+  await page.getByRole('slider').press('End')
+  await expect(page.getByText('Unbounded', { exact: true })).toBeVisible()
+  await page.getByRole('slider').press('Home')
+  await expect(page.getByText('1.00×', { exact: true })).toHaveCount(2)
+  await fits(page)
+})
+
+test('measured thread intervals, replay, and correctness reports', async ({ page }) => {
+  await page.goto('/#/threads')
+  await page.getByRole('button', { name: 'Run Trace' }).click()
+  await expect(page.getByRole('img', { name: 'Measured thread timeline' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Replay timeline' })).toBeEnabled()
+  await page.getByRole('button', { name: 'Replay timeline' }).click()
+  await expect(page.getByText('Replay of measured timestamps')).toBeVisible()
+  await fits(page)
+  await page.getByRole('link', { name: 'Correctness', exact: true }).click()
+  await page.getByRole('button', { name: 'Run Validation' }).click()
+  await expect(page.getByText('All tests passed')).toBeVisible()
+  await page.getByRole('button', { name: 'Next page' }).click()
+  await expect(page.getByText('More threads than documents')).toBeVisible()
+  await fits(page)
+})
+
+test('custom TXT upload and actionable errors', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Search Settings' }).click()
+  await page.getByRole('button', { name: 'Import TXT files' }).click()
+  await page.getByLabel('Dataset name').fill('Browser fixture')
+  await page.getByLabel('TXT files', { exact: true }).setInputFiles({
+    name: 'invalid.txt', mimeType: 'text/plain', buffer: Buffer.from([0xff]),
+  })
+  await page.getByRole('button', { name: 'Import dataset' }).click()
+  await expect(page.getByRole('alert')).toContainText('not valid UTF-8')
+  await page.getByLabel('TXT files', { exact: true }).setInputFiles({
+    name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('NEEDLE needle near native threads'),
+  })
+  await page.getByRole('button', { name: 'Import dataset' }).click()
+  await expect(page.getByLabel('Dataset size')).toHaveValue(/^custom-/)
+  await page.getByRole('button', { name: 'Done' }).click()
+  await page.getByRole('searchbox').fill('needle')
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await expect(page.getByText('2 occurrences')).toBeVisible()
+  await page.getByRole('searchbox').fill('another query')
+  await page.getByRole('button', { name: 'Open document' }).click()
+  const document = page.getByRole('dialog').locator('pre')
+  await expect(document).toHaveText('NEEDLE needle near native threads')
+  await expect(document.locator('mark')).toHaveText(['NEEDLE', 'needle'])
+})
+
+test('long documents preserve highlights across pages', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Search Settings' }).click()
+  await page.getByRole('button', { name: 'Import TXT files' }).click()
+  await page.getByLabel('Dataset name').fill('Long browser fixture')
+  await page.getByLabel('TXT files', { exact: true }).setInputFiles({
+    name: 'long.txt', mimeType: 'text/plain', buffer: Buffer.from('x\n'.repeat(5999) + 'NEEDLE\nneedle'),
+  })
+  await page.getByRole('button', { name: 'Import dataset' }).click()
+  await expect(page.getByLabel('Dataset size')).toHaveValue(/^custom-/)
+  await page.getByRole('button', { name: 'Done' }).click()
+  await page.getByRole('searchbox').fill('needle')
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await page.getByRole('button', { name: 'Open document' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.locator('pre mark')).toHaveText(['NEEDLE'])
+  await dialog.getByRole('button', { name: 'Next page' }).click()
+  await expect(dialog.locator('pre mark')).toHaveText(['needle'])
+})

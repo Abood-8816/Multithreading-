@@ -1,0 +1,297 @@
+{
+  "total": 10,
+  "passed": 10,
+  "failed": 0,
+  "tests": [
+    {
+      "id": "T01",
+      "name": "Single keyword",
+      "expected": {
+        "documents": 1,
+        "matches": 1
+      },
+      "actual": {
+        "java_sequential": {
+          "documents": 1,
+          "matches": 1
+        },
+        "java_parallel": {
+          "documents": 1,
+          "matches": 1
+        },
+        "c_sequential": {
+          "documents": 1,
+          "matches": 1
+        },
+        "c_parallel": {
+          "documents": 1,
+          "matches": 1
+        }
+      },
+      "threads": 2,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "T02",
+      "name": "Phrase search",
+      "expected": {
+        "documents": 2,
+        "matches": 2
+      },
+      "actual": {
+        "java_sequential": {
+          "documents": 2,
+          "matches": 2
+        },
+        "java_parallel": {
+          "documents": 2,
+          "matches": 2
+        },
+        "c_sequential": {
+          "documents": 2,
+          "matches": 2
+        },
+        "c_parallel": {
+          "documents": 2,
+          "matches": 2
+        }
+      },
+      "threads": 2,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "T03",
+      "name": "Case-insensitive search",
+      "expected": {
+        "documents": 1,
+        "matches": 3
+      },
+      "actual": {
+        "java_sequential": {
+          "documents": 1,
+          "matches": 3
+        },
+        "java_parallel": {
+          "documents": 1,
+          "matches": 3
+        },
+        "c_sequential": {
+          "documents": 1,
+          "matches": 3
+        },
+        "c_parallel": {
+          "documents": 1,
+          "matches": 3
+        }
+      },
+      "threads": 2,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "T04",
+      "name": "Repeated keyword (no overlaps)",
+      "expected": {
+        "documents": 2,
+        "matches": 4
+      },
+      "actual": {
+        "java_sequential": {
+          "documents": 2,
+          "matches": 4
+        },
+        "java_parallel": {
+          "documents": 2,
+          "matches": 4
+        },
+        "c_sequential": {
+          "documents": 2,
+          "matches": 4
+        },
+        "c_parallel": {
+          "documents": 2,
+          "matches": 4
+        }
+      },
+      "threads": 4,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "T05",
+      "name": "No matching documents",
+      "expected": {
+        "documents": 0,
+        "matches": 0
+      },
+      "actual": {
+        "java_sequential": {
+          "documents": 0,
+          "matches": 0
+        },
+        "java_parallel": {
+          "documents": 0,
+          "matches": 0
+        },
+        "c_sequential": {
+          "documents": 0,
+          "matches": 0
+        },
+        "c_parallel": {
+          "documents": 0,
+          "matches": 0
+        }
+      },
+      "threads": 2,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "T06",
+      "name": "Empty dataset",
+      "expected": {
+        "documents": 0,
+        "matches": 0
+      },
+      "actual": {
+        "java_sequential": {
+          "documents": 0,
+          "matches": 0
+        },
+        "java_parallel": {
+          "documents": 0,
+          "matches": 0
+        },
+        "c_sequential": {
+          "documents": 0,
+          "matches": 0
+        },
+        "c_parallel": {
+          "documents": 0,
+          "matches": 0
+        }
+      },
+      "threads": 2,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "T07",
+      "name": "Uneven workload distribution",
+      "expected": {
+        "documents": 3,
+        "matches": 4
+      },
+      "actual": {
+        "java_sequential": {
+          "documents": 3,
+          "matches": 4
+        },
+        "java_parallel": {
+          "documents": 3,
+          "matches": 4
+        },
+        "c_sequential": {
+          "documents": 3,
+          "matches": 4
+        },
+        "c_parallel": {
+          "documents": 3,
+          "matches": 4
+        }
+      },
+      "threads": 4,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "T08",
+      "name": "More threads than documents",
+      "expected": {
+        "documents": 1,
+        "matches": 2
+      },
+      "actual": {
+        "java_sequential": {
+          "documents": 1,
+          "matches": 2
+        },
+        "java_parallel": {
+          "documents": 1,
+          "matches": 2
+        },
+        "c_sequential": {
+          "documents": 1,
+          "matches": 2
+        },
+        "c_parallel": {
+          "documents": 1,
+          "matches": 2
+        }
+      },
+      "threads": 16,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "T09",
+      "name": "Sequential and parallel consistency",
+      "expected": {
+        "documents": 2,
+        "matches": 3
+      },
+      "actual": {
+        "java_sequential": {
+          "documents": 2,
+          "matches": 3
+        },
+        "java_parallel": {
+          "documents": 2,
+          "matches": 3
+        },
+        "c_sequential": {
+          "documents": 2,
+          "matches": 3
+        },
+        "c_parallel": {
+          "documents": 2,
+          "matches": 3
+        }
+      },
+      "threads": 4,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "T10",
+      "name": "Java and C result consistency",
+      "expected": {
+        "documents": 2,
+        "matches": 3
+      },
+      "actual": {
+        "java_sequential": {
+          "documents": 2,
+          "matches": 3
+        },
+        "java_parallel": {
+          "documents": 2,
+          "matches": 3
+        },
+        "c_sequential": {
+          "documents": 2,
+          "matches": 3
+        },
+        "c_parallel": {
+          "documents": 2,
+          "matches": 3
+        }
+      },
+      "threads": 8,
+      "passed": true,
+      "errors": []
+    }
+  ]
+}
